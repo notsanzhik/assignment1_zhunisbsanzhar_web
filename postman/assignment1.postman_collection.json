@@ -1,0 +1,506 @@
+{
+  "info": {
+    "name": "Assignment 1 — Recipes API (Variant 3)",
+    "description": "Zhunisbay Sanzhar · SE-2537. Start the local server with npm start, then run this collection in order. The create request sets recipeId for the later requests. The last successful endpoint deletes that recipe.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "recipeId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET API information",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"The API is for variant 3\", function () {",
+              "  const info = pm.response.json().data;",
+              "  pm.expect(info.variant).to.eql(3);",
+              "  pm.expect(info.endpoints).to.have.lengthOf(7);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET recipes filtered by difficulty",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes?difficulty=EASY",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes"
+          ],
+          "query": [
+            {
+              "key": "difficulty",
+              "value": "EASY"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"The filter matches easy recipes regardless of case\", function () {",
+              "  const result = pm.response.json();",
+              "  pm.expect(result.data).to.be.an('array');",
+              "  pm.expect(result.count).to.eql(result.data.length);",
+              "  pm.expect(result.data.every(recipe => recipe.difficulty === 'easy')).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST create a recipe",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Lentil Soup\",\n  \"cuisine\": \"Turkish\",\n  \"difficulty\": \"easy\",\n  \"cookingTime\": 40\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Location points to the created recipe\", function () {",
+              "  const recipe = pm.response.json().data;",
+              "  pm.expect(pm.response.headers.get('Location')).to.eql('/api/recipes/' + recipe.id);",
+              "  pm.expect(recipe.createdAt).to.eql(recipe.updatedAt);",
+              "});",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('recipeId', pm.response.json().data.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET one recipe",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes/{{recipeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes",
+            "{{recipeId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"The recipe has the requested ID\", function () {",
+              "  pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get('recipeId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT replace a recipe",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes/{{recipeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes",
+            "{{recipeId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Red Lentil Soup\",\n  \"difficulty\": \"medium\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Replacement drops omitted optional fields\", function () {",
+              "  const recipe = pm.response.json().data;",
+              "  pm.expect(recipe).to.include({ name: 'Postman Red Lentil Soup', difficulty: 'medium' });",
+              "  pm.expect(recipe).to.not.have.property('cuisine');",
+              "  pm.expect(recipe).to.not.have.property('cookingTime');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH update a recipe",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes/{{recipeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes",
+            "{{recipeId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cookingTime\": 35\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Patch adds cookingTime and keeps the other fields\", function () {",
+              "  pm.expect(pm.response.json().data).to.include({ name: 'Postman Red Lentil Soup', difficulty: 'medium', cookingTime: 35 });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE the recipe",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes/{{recipeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes",
+            "{{recipeId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", function () {",
+              "  pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"The response body is empty\", function () {",
+              "  pm.expect(pm.response.text()).to.eql('');",
+              "});",
+              "if (pm.response.code === 204) {",
+              "  pm.collectionVariables.unset('recipeId');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error 400 — invalid JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Error uses the JSON response format\", function () {",
+              "  const error = pm.response.json().error;",
+              "  pm.expect(error.status).to.eql(400);",
+              "  pm.expect(error.message).to.be.a('string');",
+              "});",
+              "pm.test(\"The response identifies invalid JSON\", function () {",
+              "  pm.expect(pm.response.json().error.message).to.eql('Invalid JSON');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error 400 — invalid fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"difficulty\": \"expert\",\n  \"cookingTime\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Error uses the JSON response format\", function () {",
+              "  const error = pm.response.json().error;",
+              "  pm.expect(error.status).to.eql(400);",
+              "  pm.expect(error.message).to.be.a('string');",
+              "});",
+              "pm.test(\"Every validation problem is reported\", function () {",
+              "  pm.expect(pm.response.json().error.details).to.have.members([",
+              "    'name is required',",
+              "    'difficulty must be one of: easy, medium, hard',",
+              "    'cookingTime must be a positive integer'",
+              "    ]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error 404 — recipe not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes/00000000-0000-4000-8000-000000000000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes",
+            "00000000-0000-4000-8000-000000000000"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Error uses the JSON response format\", function () {",
+              "  const error = pm.response.json().error;",
+              "  pm.expect(error.status).to.eql(404);",
+              "  pm.expect(error.message).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error 405 — unsupported method",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recipes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "recipes"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 405\", function () {",
+              "  pm.response.to.have.status(405);",
+              "});",
+              "pm.test(\"Error uses the JSON response format\", function () {",
+              "  const error = pm.response.json().error;",
+              "  pm.expect(error.status).to.eql(405);",
+              "  pm.expect(error.message).to.be.a('string');",
+              "});",
+              "pm.test(\"Allow lists the supported methods\", function () {",
+              "  pm.expect(pm.response.headers.get('Allow').split(', ')).to.have.members(['GET', 'POST']);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
