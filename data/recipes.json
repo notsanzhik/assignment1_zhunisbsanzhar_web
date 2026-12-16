@@ -1,0 +1,46 @@
+[
+  {
+    "id": "9cc08571-0e52-4b37-a3bf-64db33cf5bb1",
+    "name": "Tomato and Basil Pasta",
+    "cuisine": "Italian",
+    "difficulty": "easy",
+    "cookingTime": 25,
+    "createdAt": "2026-12-16T08:00:00.000Z",
+    "updatedAt": "2026-12-16T08:00:00.000Z"
+  },
+  {
+    "id": "7076814b-fcc7-4d49-9261-037a24a26fc6",
+    "name": "Baursak",
+    "cuisine": "Kazakh",
+    "difficulty": "medium",
+    "cookingTime": 75,
+    "createdAt": "2026-12-16T08:01:00.000Z",
+    "updatedAt": "2026-12-16T08:01:00.000Z"
+  },
+  {
+    "id": "a072f79e-a7c7-4204-8d99-5604933cf14b",
+    "name": "Vegetable Omelette",
+    "difficulty": "easy",
+    "cookingTime": 15,
+    "createdAt": "2026-12-16T08:02:00.000Z",
+    "updatedAt": "2026-12-16T08:02:00.000Z"
+  },
+  {
+    "id": "dca5b525-dc3e-433c-91b5-f70d7aba0485",
+    "name": "Chicken Plov",
+    "cuisine": "Uzbek",
+    "difficulty": "medium",
+    "cookingTime": 90,
+    "createdAt": "2026-12-16T08:03:00.000Z",
+    "updatedAt": "2026-12-16T08:03:00.000Z"
+  },
+  {
+    "id": "bd770655-660f-4c97-aa2f-25939dcc7784",
+    "name": "Beef Wellington",
+    "cuisine": "British",
+    "difficulty": "hard",
+    "cookingTime": 120,
+    "createdAt": "2026-12-16T08:04:00.000Z",
+    "updatedAt": "2026-12-16T08:04:00.000Z"
+  }
+]
