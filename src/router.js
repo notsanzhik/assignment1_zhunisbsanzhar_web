@@ -1,4 +1,5 @@
 const { URL } = require('node:url');
+const handlers = require('./handlers');
 const { HttpError, sendJson } = require('./utils');
 
 const routes = [
@@ -6,6 +7,21 @@ const routes = [
     path: '/',
     pattern: /^\/$/,
     methods: { GET: getInfo },
+  },
+  {
+    path: handlers.resourcePath,
+    pattern: /^\/api\/recipes$/,
+    methods: { GET: handlers.listRecipes, POST: handlers.createRecipe },
+  },
+  {
+    path: `${handlers.resourcePath}/:id`,
+    pattern: /^\/api\/recipes\/([^/]+)$/,
+    methods: {
+      GET: handlers.getRecipe,
+      PUT: handlers.replaceRecipe,
+      PATCH: handlers.patchRecipe,
+      DELETE: handlers.deleteRecipe,
+    },
   },
 ];
 

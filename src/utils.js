@@ -7,8 +7,9 @@ class HttpError extends Error {
 }
 
 function sendJson(res, status, body) {
+  const json = JSON.stringify(body);
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
-  res.end(JSON.stringify(body));
+  res.end(json);
 }
 
 function sendError(res, { status, message, details }) {
