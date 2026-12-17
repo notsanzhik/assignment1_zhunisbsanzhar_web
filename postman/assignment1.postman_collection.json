@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Assignment 1 — Recipes API (Variant 3)",
+    "name": "Assignment 1 - Variant 3",
     "description": "Zhunisbay Sanzhar · SE-2537. Start the local server with npm start, then run this collection in order. The create request sets recipeId for the later requests. The last successful endpoint deletes that recipe.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
